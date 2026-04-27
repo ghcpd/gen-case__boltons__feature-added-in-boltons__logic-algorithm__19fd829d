@@ -105,7 +105,7 @@ def slugify(text, delim='_', lower=True, ascii=False):
     """
     ret = delim.join(split_punct_ws(text)) or delim if text else ''
     if ascii:
-        ret = asciify(ret)
+        ret = asciify(ret).decode('ascii')
     if lower:
         ret = ret.lower()
     return ret
@@ -420,21 +420,21 @@ def asciify(text, ignore=False):
             unasciified string instead of replacing it.
 
     >>> asciify('Beyoncé')
-    'Beyonce'
+    b'Beyonce'
     """
     try:
         try:
-            return text.encode('ascii').decode('ascii')
+            return text.encode('ascii')
         except UnicodeDecodeError:
             # this usually means you passed in a non-unicode string
             text = text.decode('utf-8')
-            return text.encode('ascii').decode('ascii')
+            return text.encode('ascii')
     except UnicodeEncodeError:
         mode = 'replace'
         if ignore:
             mode = 'ignore'
         transd = unicodedata.normalize('NFKD', text.translate(DEACCENT_MAP))
-        ret = transd.encode('ascii', mode).decode('ascii')
+        ret = transd.encode('ascii', mode)
         return ret
 
 
