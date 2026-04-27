@@ -99,8 +99,9 @@ def slugify(text, delim='_', lower=True, ascii=False):
     >>> slugify('First post! Hi!!!!~1    ')
     'first_post_hi_1'
 
-    >>> slugify("Kurt Gödel's pretty cool.", ascii=True)
-    'kurt_goedel_s_pretty_cool'
+    >>> slugify("Kurt Gödel's pretty cool.", ascii=True) == \
+        b'kurt_goedel_s_pretty_cool'
+    True
 
     """
     ret = delim.join(split_punct_ws(text)) or delim if text else ''
@@ -406,7 +407,7 @@ def strip_ansi(text):
 
 
 def asciify(text, ignore=False):
-    """Converts a unicode or bytestring, *text*, into a string with
+    """Converts a unicode or bytestring, *text*, into a bytestring with
     just ascii characters. Performs basic deaccenting for all you
     Europhiles out there.
 
@@ -419,22 +420,22 @@ def asciify(text, ignore=False):
         ignore (bool): Configures final encoding to ignore remaining
             unasciified string instead of replacing it.
 
-    >>> asciify('Beyoncé')
-    'Beyonce'
+    >>> asciify('Beyoncé') == b'Beyonce'
+    True
     """
     try:
         try:
-            return text.encode('ascii').decode('ascii')
+            return text.encode('ascii')
         except UnicodeDecodeError:
             # this usually means you passed in a non-unicode string
             text = text.decode('utf-8')
-            return text.encode('ascii').decode('ascii')
+            return text.encode('ascii')
     except UnicodeEncodeError:
         mode = 'replace'
         if ignore:
             mode = 'ignore'
         transd = unicodedata.normalize('NFKD', text.translate(DEACCENT_MAP))
-        ret = transd.encode('ascii', mode).decode('ascii')
+        ret = transd.encode('ascii', mode)
         return ret
 
 
